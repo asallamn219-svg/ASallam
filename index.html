@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>متابعة إنجازاتي - تنظيم شجري</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Cairo', sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #e0e0e0; min-height: 100vh; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+    .container { max-width: 1200px; width: 100%; }
+    h1 { text-align: center; margin-bottom: 20px; font-size: 2.2rem; background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .toolbar { display: flex; gap: 10px; justify-content: center; margin-bottom: 15px; flex-wrap: wrap; }
+    .btn { padding: 6px 14px; border: none; border-radius: 20px; font-weight: bold; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 5px; font-family: 'Cairo', sans-serif; font-size: 0.8rem; white-space: nowrap; }
+    .btn-export { background: #2471a3; color: white; }
+    .btn-export:hover { background: #2e86c1; }
+    .btn-import { background: #2ecc71; color: white; }
+    .btn-import:hover { background: #58d68d; }
+
+    .add-section-btn { display: block; margin: 25px auto 0; padding: 12px 30px; background: #2ed573; border: none; border-radius: 50px; color: #1a1a2e; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(46,213,115,0.3); font-family: 'Cairo', sans-serif; }
+    .add-section-btn:hover { background: #7bed9f; transform: translateY(-2px); }
+
+    .section-card { background: #2d2d44; border-radius: 15px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.5); border-bottom: 4px solid; margin-bottom: 15px; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; padding: 15px; }
+    .section-info { display: flex; align-items: center; gap: 12px; cursor: pointer; flex: 1; }
+    .section-icon-circle { width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .section-icon-circle i { color: white; }
+    .section-name { font-weight: bold; font-size: 1rem; color: #fff; }
+    .section-count { font-size: 0.75rem; background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 10px; }
+    .section-tools { display: flex; gap: 8px; align-items: center; }
+    .btn { padding: 6px 14px; border: none; border-radius: 20px; font-weight: bold; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 5px; font-family: 'Cairo', sans-serif; font-size: 0.8rem; white-space: nowrap; }
+    .btn-primary { background: #2ed573; color: #1a1a2e; }
+    .btn-primary:hover { background: #7bed9f; }
+    .btn-danger { background: transparent; color: #ff4757; font-size: 1rem; padding: 4px 8px; }
+    .btn-danger:hover { color: #ff6b6b; }
+    .toggle-icon { transition: transform 0.2s; }
+    .section-card.open .toggle-icon { transform: rotate(180deg); }
+    .section-body { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; background: #1a1a2e; }
+    .section-card.open .section-body { max-height: 2000px; }
+    .subs-container { padding: 0 15px 15px; }
+
+    .sub-item { background: #222238; border-radius: 10px; padding: 10px; margin-bottom: 8px; border-right: 3px solid; }
+    .sub-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+    .sub-name { font-weight: bold; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
+    .sub-actions { display: flex; gap: 5px; }
+    .btn-sub-add { background: #48dbfb; color: #1a1a2e; padding: 4px 10px; font-size: 0.7rem; }
+    .btn-sub-add:hover { background: #7ee8fa; }
+    .btn-sub-delete { background: transparent; color: #ff4757; font-size: 0.9rem; padding: 2px 6px; }
+    .entries-list { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow-y: auto; }
+    .entry-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; background: rgba(255,255,255,0.05); border-radius: 8px; font-size: 0.75rem; color: #ccc; cursor: pointer; transition: 0.2s; }
+    .entry-item:hover { background: rgba(255,255,255,0.1); }
+    .entry-item .entry-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .entry-item .entry-type { font-size: 0.7rem; padding: 2px 6px; border-radius: 10px; }
+    .entry-type.video { background: #ff6b6b33; color: #ff6b6b; }
+    .entry-type.playlist { background: #a29bfe33; color: #a29bfe; }
+    .entry-item .watch-status { font-size: 0.7rem; padding: 2px 6px; border-radius: 10px; cursor: pointer; }
+    .watch-status.watched { background: #2ed57333; color: #2ed573; }
+    .watch-status.unwatched { background: #ff475733; color: #ff4757; }
+    .playlist-progress { margin-top: 5px; height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+    .playlist-progress-bar { height: 100%; background: #2ed573; transition: width 0.3s; }
+    .tools-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .search-input { flex: 1; min-width: 120px; padding: 6px 12px; border-radius: 20px; border: none; background: #1a1a2e; color: #fff; font-family: 'Cairo', sans-serif; font-size: 0.8rem; }
+    .add-sub-btn { background: #48dbfb; color: #1a1a2e; padding: 6px 12px; border-radius: 20px; border: none; font-weight: bold; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 0.8rem; }
+    .add-sub-btn:hover { background: #7ee8fa; }
+
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 1000; }
+    .modal.active { display: flex; }
+    .modal-content { background: #2d2d44; border-radius: 20px; padding: 25px; width: 90%; max-width: 600px; box-shadow: 0 15px 40px rgba(0,0,0,0.8); border: 2px solid; position: relative; max-height: 80vh; overflow-y: auto; }
+    .modal-content h3 { margin-bottom: 20px; color: #fff; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #f0f0f0; }
+    .form-group input, .form-group textarea, .form-group .editor-box { width: 100%; padding: 12px; border-radius: 10px; border: none; background: #1a1a2e; color: #fff; font-family: 'Cairo', sans-serif; }
+    .form-group textarea { min-height: 80px; resize: vertical; }
+    .editor-toolbar { display: flex; gap: 5px; margin-bottom: 5px; align-items: center; }
+    .editor-toolbar button { background: transparent; border: 1px solid #aaa; color: #aaa; border-radius: 6px; padding: 5px 8px; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
+    .editor-toolbar button:hover { border-color: #fff; color: #fff; }
+    .editor-box { min-height: 100px; max-height: 200px; overflow-y: auto; outline: none; font-family: 'Amiri', serif; font-size: 1rem; line-height: 1.6; }
+    .editor-box:empty:before { content: attr(placeholder); color: #aaa; }
+    .mic-btn { background: #ff9ff3; border: none; border-radius: 50%; width: 45px; height: 45px; font-size: 1.2rem; cursor: pointer; transition: 0.3s; color: #1a1a2e; display: flex; align-items: center; justify-content: center; margin-top: 8px; }
+    .mic-btn.recording { background: #ff4757; animation: pulse 1s infinite; color: white; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,71,87,0.7); } 70% { box-shadow: 0 0 0 15px rgba(255,71,87,0); } 100% { box-shadow: 0 0 0 0 rgba(255,71,87,0); } }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .close-modal { position: absolute; top: 15px; left: 15px; background: transparent; border: none; color: #ff6b6b; font-size: 1.5rem; cursor: pointer; }
+    #playlistProgress { display: none; padding: 8px; background: #222238; border-radius: 8px; margin: 5px 0; font-size: 0.8rem; color: #aaa; }
+    .fullscreen-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0a0a14; z-index: 2000; justify-content: center; align-items: center; padding: 0; }
+    .fullscreen-overlay.active { display: flex; }
+    .fullscreen-card { width: 100%; height: 100%; background: #1a1a2e; display: flex; flex-direction: column; box-shadow: none; padding: 30px; overflow-y: auto; font-family: 'Amiri', serif; }
+    .fullscreen-header { margin-bottom: 30px; border-bottom: 2px solid rgba(255,255,255,0.2); padding-bottom: 15px; }
+    .fullscreen-header .video-link { font-size: 1.1rem; color: #48dbfb; word-break: break-all; margin-top: 5px; font-family: 'Cairo', sans-serif; }
+    .fullscreen-header .video-title { font-size: 1.8rem; font-weight: bold; color: #fff; font-family: 'Amiri', serif; }
+    .fullscreen-body { flex: 1; font-size: 1.4rem; line-height: 1.8; color: #eee; white-space: pre-wrap; font-family: 'Amiri', serif; }
+    .fullscreen-body .main-idea { color: #ff9f43; font-weight: bold; background-color: rgba(255,159,67,0.1); padding: 0 4px; border-radius: 4px; }
+    .fullscreen-actions { margin-top: 25px; display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; padding-top: 15px; border-top: 2px solid rgba(255,255,255,0.2); }
+    .fullscreen-actions .btn { font-size: 1rem; padding: 8px 20px; }
+    .btn-close-full { background: #ff4757; color: white; }
+    .btn-copy { background: #feca57; color: #1a1a2e; }
+    .btn-watched { background: #2ed573; color: #1a1a2e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📋 متابعة إنجازاتي</h1>
+    <div class="toolbar">
+      <button class="btn btn-export" id="exportBtn"><i class="fas fa-file-export"></i> تصدير البيانات</button>
+      <button class="btn btn-import" id="importBtn"><i class="fas fa-file-import"></i> استيراد البيانات</button>
+    </div>
+    <div id="sectionsTree"></div>
+    <button class="add-section-btn" id="addSectionBtn"><i class="fas fa-plus-circle"></i> إضافة قسم رئيسي</button>
+  </div>
+
+  <!-- مودال اختيار النوع -->
+  <div class="modal" id="typeModal">
+    <div class="modal-content">
+      <button class="close-modal" id="closeTypeModal">&times;</button>
+      <h3>اختر نوع الإضافة</h3>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn btn-primary" id="addVideoTypeBtn" style="font-size:1rem; padding:12px 24px;"><i class="fas fa-video"></i> فيديو</button>
+        <button class="btn btn-primary" id="addPlaylistTypeBtn" style="font-size:1rem; padding:12px 24px;"><i class="fas fa-list"></i> قائمة تشغيل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال إضافة عنصر -->
+  <div class="modal" id="entryModal">
+    <div class="modal-content" id="entryModalContent">
+      <button class="close-modal" id="closeEntryModal">&times;</button>
+      <h3 id="entryModalTitle">إضافة عنصر</h3>
+      <div class="form-group" id="videoUrlGroup">
+        <label>رابط الفيديو (YouTube):</label>
+        <input type="url" id="videoUrl" placeholder="https://youtube.com/watch?v=...">
+      </div>
+      <div id="playlistFields" style="display:none;">
+        <div class="form-group">
+          <label>رابط قائمة التشغيل:</label>
+          <div style="display:flex; gap:5px;">
+            <input type="url" id="playlistUrlInput" placeholder="https://youtube.com/playlist?list=..." style="flex:1;">
+            <button class="btn" id="fetchPlaylistBtn" type="button" style="background:#a29bfe;color:#1a1a2e;"><i class="fas fa-download"></i> جلب تلقائي</button>
+          </div>
+        </div>
+        <div id="playlistProgress"></div>
+        <div class="form-group">
+          <label>روابط الفيديوهات (كل رابط في سطر):</label>
+          <textarea id="playlistUrls" placeholder="ستمتلئ تلقائيًا بعد الجلب، أو الصقها يدويًا"></textarea>
+        </div>
+        <div class="form-group">
+          <label>عنوان قائمة التشغيل:</label>
+          <input type="text" id="playlistTitleInput" placeholder="مثال: دروس تعلم البرمجة">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>المستفاد / الملاحظات:</label>
+        <div class="editor-toolbar">
+          <button id="boldBtn" title="عريض"><b>B</b></button>
+          <button id="italicBtn" title="مائل"><i>I</i></button>
+          <button id="highlightBtn" title="فكرة رئيسية"><i class="fas fa-star"></i></button>
+        </div>
+        <div contenteditable="true" id="videoNote" class="editor-box" placeholder="اكتب أو الصق ملاحظاتك هنا..."></div>
+        <button class="mic-btn" id="micBtn" title="إملاء صوتي"><i class="fas fa-microphone"></i></button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="saveEntryBtn"><i class="fas fa-save"></i> حفظ</button>
+        <button class="btn" id="cancelEntryBtn" style="background:#aaa; color:#1a1a2e;">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال عرض قائمة تشغيل -->
+  <div class="modal" id="playlistModal">
+    <div class="modal-content">
+      <button class="close-modal" id="closePlaylistModal">&times;</button>
+      <h3 id="playlistModalTitle">قائمة التشغيل</h3>
+      <div id="playlistVideosList"></div>
+    </div>
+  </div>
+
+  <!-- الشاشة الكاملة -->
+  <div class="fullscreen-overlay" id="fullscreenOverlay">
+    <div class="fullscreen-card">
+      <div class="fullscreen-header" id="fullscreenHeader"></div>
+      <div class="fullscreen-body" id="fullscreenNoteText"></div>
+      <div class="fullscreen-actions">
+        <button class="btn btn-close-full" id="closeFullscreenBtn"><i class="fas fa-times"></i> إغلاق</button>
+        <button class="btn btn-copy" id="copyFullscreenBtn"><i class="fas fa-copy"></i> نسخ</button>
+        <button class="btn btn-watched" id="watchedFullscreenBtn"><i class="fas fa-check-circle"></i> تمت المشاهدة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============== البيانات ==============
+    const DEFAULT_SECTIONS = [
+      { name: 'الجانب الروحي', color: '#a55eea', icon: 'fa-pen', entries: [], subSections: [] },
+      { name: 'الجانب العقلي', color: '#4b7bec', icon: 'fa-pen', entries: [], subSections: [] },
+      { name: 'الجانب الجسدي', color: '#2ed573', icon: 'fa-pen', entries: [], subSections: [] },
+      { name: 'الجانب المادي', color: '#f7b731', icon: 'fa-pen', entries: [], subSections: [] },
+      { name: 'الجانب المهني', color: '#0984e3', icon: 'fa-pen', entries: [], subSections: [] },
+      { name: 'المهارات', color: '#fd7e14', icon: 'fa-pen', entries: [], subSections: [] }
+    ];
+    const STORAGE_KEY = 'tracker_sections_tree_v11';
+    let sections = [];
+    let currentDestination = { sectionIndex: -1, subIndex: -1 };
+    let currentEntryType = 'video';
+
+    const randomIcons = ['fa-star', 'fa-folder', 'fa-book', 'fa-crown', 'fa-gem', 'fa-bolt', 'fa-fire'];
+    const randomColors = ['#e17055', '#00cec9', '#a29bfe', '#fd79a8', '#fdcb6e', '#55efc4', '#74b9ff'];
+
+    function loadSections() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        sections = JSON.parse(stored);
+        sections.forEach(sec => {
+          if (!sec.entries) sec.entries = [];
+          if (!sec.subSections) sec.subSections = [];
+          sec.subSections.forEach(sub => {
+            if (!sub.entries) sub.entries = [];
+            sub.entries.forEach(entry => {
+              if (!entry.type) entry.type = 'video';
+              if (entry.type === 'playlist' && !entry.videos) entry.videos = [];
+            });
+          });
+          sec.entries.forEach(entry => {
+            if (!entry.type) entry.type = 'video';
+            if (entry.type === 'playlist' && !entry.videos) entry.videos = [];
+          });
+        });
+        saveSections();
+      } else {
+        sections = DEFAULT_SECTIONS.map(sec => ({ ...sec, entries: [], subSections: [] }));
+        saveSections();
+      }
+    }
+    function saveSections() { localStorage.setItem(STORAGE_KEY, JSON.stringify(sections)); }
+
+    function renderSectionsTree() {
+      const container = document.getElementById('sectionsTree');
+      container.innerHTML = '';
+      sections.forEach((section, secIdx) => {
+        const card = document.createElement('div');
+        card.className = 'section-card';
+        card.style.borderBottomColor = section.color;
+        card.dataset.secIdx = secIdx;
+        const totalEntries = section.entries.length + section.subSections.reduce((sum, sub) => sum + sub.entries.length, 0);
+        card.innerHTML = `
+          <div class="section-header">
+            <div class="section-info" data-sec-idx="${secIdx}">
+              <div class="section-icon-circle" style="background-color: ${section.color};">
+                <i class="fas ${section.icon || 'fa-pen'}"></i>
+              </div>
+              <div>
+                <div class="section-name">${section.name}</div>
+                <div class="section-count">${totalEntries} عنصر</div>
+              </div>
+            </div>
+            <div class="section-tools">
+              <button class="btn btn-primary toggle-section-btn" data-sec-idx="${secIdx}">
+                <i class="fas fa-folder-open"></i> الأقسام
+              </button>
+              <button class="btn btn-danger delete-section-btn" data-sec-idx="${secIdx}"><i class="fas fa-trash"></i></button>
+              <i class="fas fa-chevron-down toggle-icon"></i>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="subs-container">
+              <div class="tools-bar">
+                <input type="text" class="search-input" placeholder="بحث..." data-sec-idx="${secIdx}">
+                <button class="add-sub-btn" data-sec-idx="${secIdx}"><i class="fas fa-plus"></i> قسم فرعي</button>
+              </div>
+              ${section.subSections.map((sub, subIdx) => `
+                <div class="sub-item" style="border-right-color: ${section.color};">
+                  <div class="sub-header" data-sec-idx="${secIdx}" data-sub-idx="${subIdx}">
+                    <span class="sub-name"><i class="fas fa-folder"></i> ${sub.name} (${sub.entries.length})</span>
+                    <div class="sub-actions">
+                      <button class="btn btn-sub-add add-entry-btn" data-sec-idx="${secIdx}" data-sub-idx="${subIdx}"><i class="fas fa-plus"></i> إضافة</button>
+                      <button class="btn btn-sub-delete delete-sub-btn" data-sec-idx="${secIdx}" data-sub-idx="${subIdx}"><i class="fas fa-times"></i></button>
+                    </div>
+                  </div>
+                  <div class="entries-list" data-sec-idx="${secIdx}" data-sub-idx="${subIdx}">
+                    ${renderEntries(sub.entries, secIdx, subIdx)}
+                  </div>
+                </div>
+              `).join('')}
+              ${section.entries.length > 0 ? `
+                <div class="sub-item" style="border-right-color: ${section.color};">
+                  <div class="sub-header">
+                    <span class="sub-name"><i class="fas fa-folder-open"></i> عام (${section.entries.length})</span>
+                    <div class="sub-actions">
+                      <button class="btn btn-sub-add add-entry-btn" data-sec-idx="${secIdx}" data-sub-idx="-1"><i class="fas fa-plus"></i> إضافة</button>
+                    </div>
+                  </div>
+                  <div class="entries-list" data-sec-idx="${secIdx}" data-sub-idx="-1">
+                    ${renderEntries(section.entries, secIdx, -1)}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.querySelectorAll('.toggle-section-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); btn.closest('.section-card').classList.toggle('open'); });
+      });
+      document.querySelectorAll('.section-info').forEach(info => {
+        info.addEventListener('click', () => info.closest('.section-card').classList.toggle('open'));
+      });
+      document.querySelectorAll('.add-entry-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          currentDestination = { sectionIndex: parseInt(btn.dataset.secIdx), subIndex: parseInt(btn.dataset.subIdx) };
+          document.getElementById('typeModal').classList.add('active');
+        });
+      });
+      document.querySelectorAll('.add-sub-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const secIdx = parseInt(btn.dataset.secIdx);
+          const name = prompt('اسم القسم الفرعي الجديد:');
+          if (name && name.trim()) {
+            sections[secIdx].subSections.push({ name: name.trim(), entries: [] });
+            saveSections();
+            renderSectionsTree();
+            const card = document.querySelector(`.section-card[data-sec-idx="${secIdx}"]`);
+            if (card) card.classList.add('open');
+          }
+        });
+      });
+      document.querySelectorAll('.delete-section-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const secIdx = parseInt(btn.dataset.secIdx);
+          if (confirm(`حذف قسم "${sections[secIdx].name}" وجميع عناصره؟`)) {
+            sections.splice(secIdx, 1);
+            saveSections();
+            renderSectionsTree();
+          }
+        });
+      });
+      document.querySelectorAll('.delete-sub-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const secIdx = parseInt(btn.dataset.secIdx);
+          const subIdx = parseInt(btn.dataset.subIdx);
+          if (confirm(`حذف القسم الفرعي "${sections[secIdx].subSections[subIdx].name}"؟`)) {
+            sections[secIdx].subSections.splice(subIdx, 1);
+            saveSections();
+            renderSectionsTree();
+          }
+        });
+      });
+      bindEntryEvents();
+
+      document.querySelectorAll('.search-input').forEach(input => {
+        input.addEventListener('input', function() {
+          const secIdx = parseInt(this.dataset.secIdx);
+          filterEntries(secIdx, this.value.toLowerCase());
+        });
+      });
+    }
+
+    function filterEntries(secIdx, query) {
+      const section = sections[secIdx];
+      section.subSections.forEach((sub, subIdx) => {
+        const entriesList = document.querySelector(`.entries-list[data-sec-idx="${secIdx}"][data-sub-idx="${subIdx}"]`);
+        if (!entriesList) return;
+        const filtered = sub.entries.filter(entry => {
+          const title = entry.type === 'playlist' ? (entry.playlistTitle || '') : (entry.videoTitle || '');
+          return title.toLowerCase().includes(query);
+        });
+        entriesList.innerHTML = renderEntries(filtered, secIdx, subIdx);
+      });
+      const generalList = document.querySelector(`.entries-list[data-sec-idx="${secIdx}"][data-sub-idx="-1"]`);
+      if (generalList) {
+        const filtered = section.entries.filter(entry => {
+          const title = entry.type === 'playlist' ? (entry.playlistTitle || '') : (entry.videoTitle || '');
+          return title.toLowerCase().includes(query);
+        });
+        generalList.innerHTML = renderEntries(filtered, secIdx, -1);
+      }
+      bindEntryEvents();
+    }
+
+    function bindEntryEvents() {
+      document.querySelectorAll('.entry-item').forEach(item => {
+        item.removeEventListener('click', item._clickHandler);
+        item._clickHandler = (e) => {
+          if (e.target.closest('.watch-status')) return;
+          const secIdx = parseInt(item.dataset.secIdx);
+          const subIdx = parseInt(item.dataset.subIdx);
+          const entryIdx = parseInt(item.dataset.entryIdx);
+          const entry = getEntry(secIdx, subIdx, entryIdx);
+          if (!entry) return;
+          if (entry.type === 'playlist') openPlaylistModal(secIdx, subIdx, entryIdx);
+          else openFullscreenFromEntry(entry);
+        };
+        item.addEventListener('click', item._clickHandler);
+        const statusBtn = item.querySelector('.watch-status');
+        if (statusBtn) {
+          statusBtn.removeEventListener('click', statusBtn._clickHandler);
+          statusBtn._clickHandler = (e) => {
+            e.stopPropagation();
+            const secIdx = parseInt(item.dataset.secIdx);
+            const subIdx = parseInt(item.dataset.subIdx);
+            const entryIdx = parseInt(item.dataset.entryIdx);
+            toggleWatchStatus(secIdx, subIdx, entryIdx);
+          };
+          statusBtn.addEventListener('click', statusBtn._clickHandler);
+        }
+      });
+    }
+
+    function renderEntries(entries, secIdx, subIdx) {
+      if (!entries.length) return '<div style="font-size:0.75rem;color:#666;text-align:center;padding:5px;">لا توجد عناصر</div>';
+      return entries.map((entry, entryIdx) => {
+        if (entry.type === 'video') {
+          return `
+            <div class="entry-item" data-sec-idx="${secIdx}" data-sub-idx="${subIdx}" data-entry-idx="${entryIdx}">
+              <span class="entry-type video">فيديو</span>
+              <span class="entry-title">${entry.videoTitle || 'فيديو بدون عنوان'}</span>
+              <span class="watch-status ${entry.watched ? 'watched' : 'unwatched'}">${entry.watched ? '✓ تم' : 'لم يشاهد'}</span>
+            </div>
+          `;
+        } else {
+          const total = entry.videos.length;
+          const watched = entry.videos.filter(v => v.watched).length;
+          const progress = total > 0 ? Math.round((watched / total) * 100) : 0;
+          const isComplete = total > 0 && watched === total;
+          return `
+            <div class="entry-item" data-sec-idx="${secIdx}" data-sub-idx="${subIdx}" data-entry-idx="${entryIdx}">
+              <span class="entry-type playlist">قائمة</span>
+              <span class="entry-title">${entry.playlistTitle || 'قائمة تشغيل'} (${watched}/${total})</span>
+              <span class="watch-status ${isComplete ? 'watched' : 'unwatched'}">${isComplete ? '✓ مكتملة' : 'قيد المشاهدة'}</span>
+            </div>
+            <div class="playlist-progress"><div class="playlist-progress-bar" style="width:${progress}%"></div></div>
+          `;
+        }
+      }).join('');
+    }
+
+    function getEntry(secIdx, subIdx, entryIdx) {
+      if (subIdx === -1) return sections[secIdx].entries[entryIdx];
+      return sections[secIdx].subSections[subIdx].entries[entryIdx];
+    }
+
+    function toggleWatchStatus(secIdx, subIdx, entryIdx) {
+      const entry = getEntry(secIdx, subIdx, entryIdx);
+      if (!entry) return;
+      if (entry.type === 'video') {
+        entry.watched = !entry.watched;
+        saveSections();
+        renderSectionsTree();
+      } else {
+        openPlaylistModal(secIdx, subIdx, entryIdx);
+      }
+    }
+
+    // ============== مودال اختيار النوع ==============
+    document.getElementById('addVideoTypeBtn').addEventListener('click', () => { currentEntryType = 'video'; document.getElementById('typeModal').classList.remove('active'); openEntryModal('video'); });
+    document.getElementById('addPlaylistTypeBtn').addEventListener('click', () => { currentEntryType = 'playlist'; document.getElementById('typeModal').classList.remove('active'); openEntryModal('playlist'); });
+    document.getElementById('closeTypeModal').addEventListener('click', () => document.getElementById('typeModal').classList.remove('active'));
+
+    // ============== مودال الإضافة ==============
+    const entryModal = document.getElementById('entryModal');
+    const closeEntryModal = document.getElementById('closeEntryModal');
+    const saveEntryBtn = document.getElementById('saveEntryBtn');
+    const cancelEntryBtn = document.getElementById('cancelEntryBtn');
+    const videoUrlInput = document.getElementById('videoUrl');
+    const playlistFields = document.getElementById('playlistFields');
+    const videoUrlGroup = document.getElementById('videoUrlGroup');
+    const playlistUrlInput = document.getElementById('playlistUrlInput');
+    const fetchPlaylistBtn = document.getElementById('fetchPlaylistBtn');
+    const playlistUrlsTextarea = document.getElementById('playlistUrls');
+    const playlistTitleInput = document.getElementById('playlistTitleInput');
+    const micBtn = document.getElementById('micBtn');
+
+    function openEntryModal(type) {
+      currentEntryType = type;
+      videoUrlInput.value = '';
+      playlistTitleInput.value = '';
+      playlistUrlInput.value = '';
+      playlistUrlsTextarea.value = '';
+      videoNoteDiv.innerHTML = '';
+      document.getElementById('playlistProgress').style.display = 'none';
+      if (type === 'playlist') {
+        playlistFields.style.display = 'block';
+        videoUrlGroup.style.display = 'none';
+        entryModalTitle.textContent = `إضافة قائمة تشغيل إلى: ${getDestinationName()}`;
+      } else {
+        playlistFields.style.display = 'none';
+        videoUrlGroup.style.display = 'block';
+        entryModalTitle.textContent = `إضافة فيديو إلى: ${getDestinationName()}`;
+      }
+      entryModal.style.borderColor = sections[currentDestination.sectionIndex].color;
+      entryModal.classList.add('active');
+    }
+
+    function getDestinationName() {
+      const sec = sections[currentDestination.sectionIndex];
+      if (currentDestination.subIndex === -1) return sec.name;
+      return `${sec.name} > ${sec.subSections[currentDestination.subIndex].name}`;
+    }
+
+    function closeEntryModalFunc() { entryModal.classList.remove('active'); stopRecording(); }
+    closeEntryModal.addEventListener('click', closeEntryModalFunc);
+    cancelEntryBtn.addEventListener('click', closeEntryModalFunc);
+
+    // ============== جلب القوائم ==============
+    function fetchWithTimeout(url, ms = 15000) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), ms);
+      return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timeoutId));
+    }
+    function extractPlaylistId(url) {
+      const m = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : null;
+    }
+    function cleanTitle(title) {
+      if (!title) return '';
+      return title.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+    }
+
+    async function fetchPlaylistVideos(playlistUrl) {
+      const playlistId = extractPlaylistId(playlistUrl);
+      if (!playlistId) { alert('لم يتم العثور على معرف القائمة'); return null; }
+      const invidiousInstances = [
+        'https://yewtu.be', 'https://vid.puffyan.us', 'https://invidious.privacyredirect.com',
+        'https://invidious.fdn.fr', 'https://invidious.protokolla.fi', 'https://inv.nadeko.net',
+        'https://invidious.jing.rocks'
+      ];
+      for (const instance of invidiousInstances) {
+        try {
+          let allVideos = [];
+          let page = 1;
+          while (page <= 50) {
+            const apiUrl = `${instance}/api/v1/playlists/${playlistId}?page=${page}`;
+            const resp = await fetchWithTimeout(apiUrl, 15000);
+            if (!resp.ok) break;
+            const data = await resp.json();
+            if (!data.videos || !data.videos.length) break;
+            allVideos = allVideos.concat(data.videos.map(v => ({
+              url: `https://www.youtube.com/watch?v=${v.videoId}`,
+              title: cleanTitle(v.title) || 'فيديو بدون عنوان'
+            })));
+            const progressEl = document.getElementById('playlistProgress');
+            if (progressEl) {
+              progressEl.style.display = 'block';
+              progressEl.textContent = `⏳ تم جلب ${allVideos.length} فيديو...`;
+            }
+            if (data.videos.length < 100) break;
+            page++;
+          }
+          if (allVideos.length > 0) {
+            const progressEl = document.getElementById('playlistProgress');
+            if (progressEl) {
+              progressEl.textContent = `✅ تم جلب ${allVideos.length} فيديو`;
+              setTimeout(() => { progressEl.style.display = 'none'; }, 3000);
+            }
+            return allVideos;
+          }
+        } catch (e) { console.warn(`فشل الجلب من ${instance}`, e); continue; }
+      }
+      const pipedInstances = [
+        'https://pipedapi.kavin.rocks', 'https://pipedapi.in.projectsegfau.lt',
+        'https://api.piped.yt', 'https://pipedapi.adminforge.de'
+      ];
+      for (const instance of pipedInstances) {
+        try {
+          const apiUrl = `${instance}/playlists/${playlistId}`;
+          const resp = await fetchWithTimeout(apiUrl, 15000);
+          if (!resp.ok) continue;
+          const data = await resp.json();
+          if (data.relatedStreams && data.relatedStreams.length > 0) {
+            const videos = data.relatedStreams.map(v => ({
+              url: `https://www.youtube.com/watch?v=${v.url.split('v=')[1] || ''}`,
+              title: cleanTitle(v.title) || 'فيديو بدون عنوان'
+            }));
+            const progressEl = document.getElementById('playlistProgress');
+            if (progressEl) {
+              progressEl.textContent = `✅ تم جلب ${videos.length} فيديو`;
+              setTimeout(() => { progressEl.style.display = 'none'; }, 3000);
+            }
+            return videos;
+          }
+        } catch (e) { console.warn(`فشل الجلب من ${instance}`, e); continue; }
+      }
+      return null;
+    }
+
+    fetchPlaylistBtn.addEventListener('click', async () => {
+      const url = playlistUrlInput.value.trim();
+      if (!url) { alert('يرجى إدخال رابط قائمة التشغيل أولاً'); return; }
+      fetchPlaylistBtn.disabled = true;
+      fetchPlaylistBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جارٍ الجلب...';
+      const videos = await fetchPlaylistVideos(url);
+      fetchPlaylistBtn.disabled = false;
+      fetchPlaylistBtn.innerHTML = '<i class="fas fa-download"></i> جلب تلقائي';
+      if (videos && videos.length > 0) {
+        playlistUrlsTextarea.value = videos.map(v => v.url).join('\n');
+        alert(`تم جلب ${videos.length} فيديو بنجاح. العناوين ستُجلب عند الحفظ.`);
+      } else {
+        alert('تعذر الجلب التلقائي. يمكنك لصق الروابط يدويًا.');
+      }
+    });
+
+    // ============== حفظ العنصر ==============
+    async function saveCurrentEntry(watched = false) {
+      const type = currentEntryType;
+      const noteHTML = videoNoteDiv.innerHTML.trim();
+      const secIdx = currentDestination.sectionIndex;
+      const subIdx = currentDestination.subIndex;
+      const targetEntries = subIdx === -1 ? sections[secIdx].entries : sections[secIdx].subSections[subIdx].entries;
+
+      if (type === 'video') {
+        const url = videoUrlInput.value.trim();
+        if (!url) { alert('أدخل رابط الفيديو'); return false; }
+        const entry = { url, noteHTML, note: videoNoteDiv.innerText.trim(), date: new Date().toISOString(), watched, type: 'video', videoTitle: null };
+        entry.videoTitle = await fetchTitle(url);
+        targetEntries.push(entry);
+        saveSections();
+        renderSectionsTree();
+        return true;
+      } else {
+        const urlsText = playlistUrlsTextarea.value.trim();
+        if (!urlsText) { alert('الصق روابط الفيديوهات'); return false; }
+        const urls = urlsText.split('\n').map(u => u.trim()).filter(u => u !== '');
+        if (urls.length === 0) { alert('لا توجد روابط صالحة'); return false; }
+
+        const playlistUrl = playlistUrlInput.value.trim() || '';
+        const playlistTitle = playlistTitleInput.value.trim() || 'قائمة تشغيل';
+        const existing = targetEntries.find(entry => entry.type === 'playlist' && (entry.playlistUrl === playlistUrl || entry.playlistTitle === playlistTitle));
+        if (existing) { alert('⚠️ هذه القائمة موجودة بالفعل في هذا القسم.'); return false; }
+
+        const videos = [];
+        for (const url of urls) {
+          const title = await fetchTitle(url);
+          videos.push({ url, videoTitle: title || 'فيديو بدون عنوان', watched: false });
+        }
+
+        const entry = {
+          type: 'playlist',
+          playlistTitle,
+          playlistUrl,
+          videos,
+          noteHTML, note: videoNoteDiv.innerText.trim(),
+          date: new Date().toISOString(),
+          watched: false
+        };
+        targetEntries.push(entry);
+        saveSections();
+        renderSectionsTree();
+        return true;
+      }
+    }
+
+    saveEntryBtn.addEventListener('click', async function() { this.disabled = true; const success = await saveCurrentEntry(false); this.disabled = false; if (success) closeEntryModalFunc(); });
+
+    async function fetchTitle(url) {
+      try {
+        const videoId = url.match(/(?:v=|\/)([\w-]{11})(?:[?&]|$)/);
+        if (videoId) {
+          const resp = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId[1]}&format=json`);
+          if (resp.ok) { const data = await resp.json(); return data.title || null; }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    // ============== مودال قائمة التشغيل ==============
+    function openPlaylistModal(secIdx, subIdx, entryIdx) {
+      const entry = getEntry(secIdx, subIdx, entryIdx);
+      if (!entry) return;
+      document.getElementById('playlistModalTitle').textContent = entry.playlistTitle || 'قائمة تشغيل';
+      const container = document.getElementById('playlistVideosList');
+      container.innerHTML = '';
+      if (entry.videos && entry.videos.length > 0) {
+        entry.videos.forEach((video, vidIdx) => {
+          const videoItem = document.createElement('div');
+          videoItem.className = 'entry-item';
+          videoItem.style.marginBottom = '5px';
+          videoItem.innerHTML = `
+            <span>${vidIdx + 1}. ${video.videoTitle || 'فيديو ' + (vidIdx + 1)}</span>
+            <span class="watch-status ${video.watched ? 'watched' : 'unwatched'}" data-video-idx="${vidIdx}">${video.watched ? '✓ تم' : 'لم يشاهد'}</span>
+          `;
+          videoItem.addEventListener('click', (e) => { if (e.target.classList.contains('watch-status')) return; window.open(video.url, '_blank'); });
+          const statusBtn = videoItem.querySelector('.watch-status');
+          statusBtn.addEventListener('click', (e) => { e.stopPropagation(); video.watched = !video.watched; saveSections(); renderSectionsTree(); openPlaylistModal(secIdx, subIdx, entryIdx); });
+          container.appendChild(videoItem);
+        });
+      } else {
+        container.innerHTML = '<p style="color:#aaa;">لا توجد فيديوهات في هذه القائمة</p>';
+      }
+      document.getElementById('playlistModal').classList.add('active');
+    }
+    document.getElementById('closePlaylistModal').addEventListener('click', () => document.getElementById('playlistModal').classList.remove('active'));
+
+    // ============== المحرر ==============
+    const videoNoteDiv = document.getElementById('videoNote');
+    document.getElementById('boldBtn').addEventListener('click', () => { document.execCommand('bold'); videoNoteDiv.focus(); });
+    document.getElementById('italicBtn').addEventListener('click', () => { document.execCommand('italic'); videoNoteDiv.focus(); });
+    document.getElementById('highlightBtn').addEventListener('click', () => {
+      const selection = window.getSelection();
+      if (selection.rangeCount > 0 && !selection.getRangeAt(0).collapsed) {
+        const span = document.createElement('span');
+        span.className = 'main-idea';
+        selection.getRangeAt(0).surroundContents(span);
+        selection.removeAllRanges();
+        videoNoteDiv.focus();
+      }
+    });
+    function insertTextAtCursor(text) {
+      const sel = window.getSelection();
+      if (sel.rangeCount) { const range = sel.getRangeAt(0); range.deleteContents(); range.insertNode(document.createTextNode(text)); range.collapse(false); sel.removeAllRanges(); }
+      else { videoNoteDiv.textContent += text; }
+      videoNoteDiv.focus();
+    }
+
+    // ============== الشاشة الكاملة ==============
+    const fullscreenOverlay = document.getElementById('fullscreenOverlay');
+    const fullscreenHeader = document.getElementById('fullscreenHeader');
+    const fullscreenNoteText = document.getElementById('fullscreenNoteText');
+    document.getElementById('closeFullscreenBtn').addEventListener('click', () => fullscreenOverlay.classList.remove('active'));
+    document.getElementById('copyFullscreenBtn').addEventListener('click', () => { const text = fullscreenHeader.innerText + '\n' + fullscreenNoteText.innerText; navigator.clipboard.writeText(text).then(() => alert('تم نسخ المحتوى!')).catch(() => alert('فشل النسخ')); });
+    document.getElementById('watchedFullscreenBtn').addEventListener('click', () => { const url = videoUrlInput.value.trim(); if (!url) { alert('يُرجى إدخال الرابط أولاً.'); return; } if (saveCurrentEntry(true)) { fullscreenOverlay.classList.remove('active'); closeEntryModalFunc(); } });
+    function openFullscreenFromEntry(entry) {
+      fullscreenHeader.innerHTML = `<div class="video-title">${entry.videoTitle || 'فيديو'}</div><div class="video-link"><a href="${entry.url}" target="_blank">${entry.url}</a></div>`;
+      fullscreenNoteText.innerHTML = entry.noteHTML || entry.note || '';
+      fullscreenOverlay.classList.add('active');
+    }
+
+    // ============== الإملاء ==============
+    let speechRecognition = null;
+    let isRecording = false;
+    function initSpeech() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { micBtn.style.display = 'none'; return; }
+      speechRecognition = new SR();
+      speechRecognition.lang = 'ar-SA';
+      speechRecognition.interimResults = false;
+      speechRecognition.onresult = (e) => { insertTextAtCursor(e.results[0][0].transcript); stopRecording(); };
+      speechRecognition.onerror = () => stopRecording();
+      speechRecognition.onend = () => stopRecording();
+    }
+    function startRecording() { if (!speechRecognition) return; isRecording = true; micBtn.classList.add('recording'); micBtn.innerHTML = '<i class="fas fa-stop"></i>'; speechRecognition.start(); }
+    function stopRecording() { if (speechRecognition && isRecording) speechRecognition.stop(); isRecording = false; micBtn.classList.remove('recording'); micBtn.innerHTML = '<i class="fas fa-microphone"></i>'; }
+    micBtn.addEventListener('click', () => isRecording ? stopRecording() : startRecording());
+
+    // ============== إضافة قسم رئيسي ==============
+    document.getElementById('addSectionBtn').addEventListener('click', () => {
+      const name = prompt('اسم القسم الرئيسي الجديد:');
+      if (name && name.trim()) {
+        const color = randomColors[Math.floor(Math.random() * randomColors.length)];
+        const icon = randomIcons[Math.floor(Math.random() * randomIcons.length)];
+        sections.push({ name: name.trim(), color, icon, entries: [], subSections: [] });
+        saveSections();
+        renderSectionsTree();
+      }
+    });
+
+    // ============== تصدير واستيراد ==============
+    function exportData() {
+      const dataStr = JSON.stringify(sections, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'تتبع_الإنجازات.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast('تم تصدير البيانات بنجاح');
+    }
+
+    function importData(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error('صيغة غير صحيحة');
+          sections = imported;
+          // تنظيف البيانات المستوردة
+          sections.forEach(sec => {
+            if (!sec.entries) sec.entries = [];
+            if (!sec.subSections) sec.subSections = [];
+            sec.subSections.forEach(sub => {
+              if (!sub.entries) sub.entries = [];
+              sub.entries.forEach(entry => {
+                if (!entry.type) entry.type = 'video';
+                if (entry.type === 'playlist' && !entry.videos) entry.videos = [];
+              });
+            });
+            sec.entries.forEach(entry => {
+              if (!entry.type) entry.type = 'video';
+              if (entry.type === 'playlist' && !entry.videos) entry.videos = [];
+            });
+          });
+          saveSections();
+          renderSectionsTree();
+          toast('تم استيراد البيانات بنجاح');
+        } catch (err) {
+          alert('فشل الاستيراد: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.getElementById('exportBtn').addEventListener('click', exportData);
+    document.getElementById('importBtn').addEventListener('click', () => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json,application/json';
+      input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) importData(file);
+      };
+      input.click();
+    });
+
+    // إغلاق النوافذ عند النقر خارجها
+    window.addEventListener('click', (e) => {
+      if (e.target === entryModal) closeEntryModalFunc();
+      if (e.target === document.getElementById('playlistModal')) document.getElementById('playlistModal').classList.remove('active');
+      if (e.target === document.getElementById('typeModal')) document.getElementById('typeModal').classList.remove('active');
+      if (e.target === fullscreenOverlay) fullscreenOverlay.classList.remove('active');
+    });
+
+    loadSections();
+    renderSectionsTree();
+    initSpeech();
+  </script>
+</body>
+</html>
